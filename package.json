@@ -12,7 +12,7 @@
 		"dist"
 	],
 	"engines": {
-		"node": ">=18"
+		"node": ">=26"
 	},
 	"scripts": {
 		"dev": "tsx src/index.ts",
@@ -23,19 +23,22 @@
 		"commitlint": "commitlint",
 		"hooks:install": "lefthook install",
 		"prepack": "npm run build",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "tsc --noEmit",
+		"update:deps": "npx npm-check-updates -u -i"
 	},
 	"dependencies": {
-		"@inquirer/prompts": "7.3.2",
-		"commander": "13.1.0"
+		"@inquirer/prompts": "8.8.1",
+		"commander": "15.1.0",
+		"ora": "10.0.0",
+		"string-width": "9.0.0"
 	},
 	"devDependencies": {
-		"@types/node": "24.13.3",
-		"@biomejs/biome": "2.5.8",
-		"@commitlint/cli": "20.5.0",
-		"@commitlint/config-conventional": "20.5.0",
-		"tsx": "4.19.3",
-		"typescript": "5.8.3",
-		"lefthook": "2.1.5"
+		"@types/node": "26.6.11",
+		"@biomejs/biome": "2.6.9",
+		"@commitlint/cli": "21.3.0",
+		"@commitlint/config-conventional": "21.3.0",
+		"tsx": "4.23.15",
+		"typescript": "6.0.3",
+		"lefthook": "2.2.4"
 	}
 }

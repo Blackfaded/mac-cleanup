@@ -9,6 +9,10 @@ export type CleanupTarget = {
 	clean: () => Promise<void>;
 };
 
+export type SizedTarget = CleanupTarget & { bytes: number | undefined };
+
+export type TargetGroup = { label: string; targets: SizedTarget[] };
+
 export interface CleanupModule {
 	id: string;
 	getTargets(): Promise<CleanupTarget[]>;

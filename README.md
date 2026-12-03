@@ -7,7 +7,7 @@ A conservative interactive macOS cleanup CLI for developer-tool caches, generate
 ## Requirements
 
 - macOS
-- Node.js 18 or later
+- Node.js 26 or later
 - Yarn 1.x (for development and building from a checkout)
 
 Some cleanup candidates also require their native tool to be installed, such as Docker, Xcode Command Line Tools, npm, Yarn, pnpm, or Ollama.
@@ -58,10 +58,10 @@ yarn dev
 
 Node.js project discovery is opt-in. Supply directories to find outermost Node.js project roots. Each discovered project is one cleanup choice that includes its `node_modules`, Nx caches, and Turborepo caches, including those in nested workspaces and submodules.
 
-| Option | Description |
-| --- | --- |
-| `--nodejs-project-dir <path>` | Directory to search for Node.js project roots. Repeat for multiple directories; comma-separated paths are not supported. |
-| `--search-depth <number>` | Maximum directory depth to search for Node.js project roots. Applies only with `--nodejs-project-dir`; defaults to `5`. A direct child has depth `1`. |
+| Option                        | Description                                                                                                                                           |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--nodejs-project-dir <path>` | Directory to search for Node.js project roots. Repeat for multiple directories; comma-separated paths are not supported.                              |
+| `--search-depth <number>`     | Maximum directory depth to search for Node.js project roots. Applies only with `--nodejs-project-dir`; defaults to `5`. A direct child has depth `1`. |
 
 ```bash
 yarn dev --nodejs-project-dir ~/Code --nodejs-project-dir ~/Clients --search-depth 4
@@ -69,33 +69,34 @@ yarn dev --nodejs-project-dir ~/Code --nodejs-project-dir ~/Clients --search-dep
 
 The CLI:
 
-1. Discovers available cleanup candidates and calculates their sizes.
-2. Lets you select individual candidates with checkboxes.
-3. Shows the selected targets again.
-4. Requires acknowledgement and typing `CLEAN` before it deletes only those targets.
+1. Shows scan progress while discovering candidates and estimating sizes.
+2. Groups candidates by category and sorts each group by estimated size. Use the arrow keys to browse, Space to select, and Enter to review.
+3. Shows the selected targets, their consequences, and the estimated space savings.
+4. Asks for confirmation before permanently deleting the selected targets. Type `y` and press Enter to confirm.
 
-Selecting nothing, declining acknowledgement, or entering anything other than `CLEAN` exits without deletion.
+Selecting nothing, answering `n`, or pressing Enter without an answer exits without deletion.
+Without an interactive terminal, the CLI lists candidates without animation or deletion prompts. Set `NO_COLOR=1` for plain text styling.
 
 ## Cleanup Targets
 
 Candidates appear only when their required path exists and, where needed, their native command is available.
 
-| Category | Targets |
-| --- | --- |
-| JavaScript | Individually selectable Node.js projects, each containing all `node_modules`, Nx caches, and Turborepo caches in its tree; npm cache, nvm download cache, Yarn cache, pnpm unreferenced store packages |
-| Build tools | Gradle caches, Xcode DerivedData |
-| Apple simulators | Individually selectable iOS simulators and installed iOS runtimes |
-| Android | Individually selectable Android virtual devices |
-| Containers | Docker build cache, Docker dangling images |
-| Local AI | Individually selectable Ollama models |
-| Other tools | Pulumi provider plugins, Puppeteer browser cache, OpenCode cache |
+| Category         | Targets                                                                                                                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| JavaScript       | Individually selectable Node.js projects, each containing all `node_modules`, Nx caches, and Turborepo caches in its tree; npm cache, nvm download cache, Yarn cache, pnpm unreferenced store packages |
+| Build tools      | Gradle caches, Xcode DerivedData                                                                                                                                                                       |
+| Apple simulators | Individually selectable iOS simulators and installed iOS runtimes                                                                                                                                      |
+| Android          | Individually selectable Android virtual devices                                                                                                                                                        |
+| Containers       | Docker build cache, Docker dangling images                                                                                                                                                             |
+| Local AI         | Individually selectable Ollama models                                                                                                                                                                  |
+| Other tools      | Pulumi provider plugins, Puppeteer browser cache, OpenCode cache                                                                                                                                       |
 
 ## Safety
 
 - Discovery and size calculation are read-only.
 - There is no non-interactive deletion mode.
 - Only selected targets can be deleted.
-- Deletion requires both an acknowledgement and the exact confirmation text `CLEAN`.
+- Deletion requires an explicit yes at the final prompt. The default is no.
 - Native commands manage npm, Yarn, pnpm, Docker, Xcode simulators, and Ollama data.
 - Direct directory deletion is limited to explicit paths beneath the current user's home directory.
 - Direct deletion rejects symbolic links and non-directory paths.
@@ -131,14 +132,14 @@ yarn biome:fix
 
 ### Adding a module
 
-Modules export classes implementing `CleanupModule` from `src/types.ts`. Import a module class and add an instance to the `modules` array at the top of the entrypoint, `src/index.ts`, passing the CLI program to its constructor:
+Modules export classes implementing `CleanupModule` from `src/types.ts`. Import a module class and add an instance to the appropriate group in `src/index.ts`:
 
 ```ts
 import { ExampleModule } from "./modules/example.js";
 
-const modules: CleanupModule[] = [
-	// Other embedded modules…
-	new ExampleModule(program),
+const moduleGroups: ModuleGroup[] = [
+	// Other categories…
+	{ label: "Example tools", modules: [new ExampleModule(program)] },
 ];
 ```
 
@@ -167,7 +168,7 @@ export class ExampleModule implements CleanupModule {
 }
 ```
 
-The entrypoint creates the CLI program before constructing the modules. Every module stores the program in its constructor and adds any CLI options before argument parsing, so module-owned options are available in `--help`. Modules read parsed option values in `getTargets()`. After parsing, `program.action(cleanup)` runs the cleanup flow, which calls each module's parameterless `getTargets()` concurrently and combines their results in array order. Each module owns its option types, validation, availability checks, and target definitions. Importing a module only defines its class; construction configures its CLI options without collecting or cleaning targets. Module IDs must be unique, and target IDs must be unique across all modules.
+The entrypoint creates the CLI program before constructing the module groups. Every module stores the program in its constructor and adds any CLI options before argument parsing, so module-owned options are available in `--help`. Modules read parsed option values in `getTargets()`. After parsing, `program.action(cleanup)` runs the cleanup flow, which calls each module's parameterless `getTargets()` concurrently and combines their results by category. Each module owns its option types, validation, availability checks, and target definitions. Importing a module only defines its class; construction configures its CLI options without collecting or cleaning targets. Module IDs must be unique, and target IDs must be unique across all modules.
 
 The Node.js project module in `src/modules/node-projects.ts` owns `--nodejs-project-dir` and `--search-depth`, including directory normalization and validation. Modules without CLI options still store the program with `constructor(protected readonly program: Command) {}`.
 
