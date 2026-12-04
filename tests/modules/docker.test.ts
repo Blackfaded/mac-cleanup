@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir, rmdir, unlink } from "node:fs/promises";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { type TestContext, test } from "node:test";
 import { fakeCommand } from "../helpers/fake-command.js";
 import { evaluate, fixture, moduleSource } from "../helpers/fixtures.js";
 

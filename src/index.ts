@@ -33,7 +33,7 @@ const { version }: { version: string } = createRequire(import.meta.url)(
 );
 
 const program = new Command()
-	.name("mac-cleanup")
+	.name("mac-dev-cleanup")
 	.version(version)
 	.description(
 		"Conservative cleanup for macOS developer-tool caches and generated data.",

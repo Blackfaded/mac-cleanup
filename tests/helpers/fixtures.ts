@@ -10,7 +10,7 @@ const exec = promisify(execFile);
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
 export async function fixture(t: TestContext) {
-	const home = await mkdtemp(join(tmpdir(), "mac-cleanup-test-"));
+	const home = await mkdtemp(join(tmpdir(), "mac-dev-cleanup-test-"));
 	t.after(() => rm(home, { recursive: true, force: true }));
 	return realpath(home);
 }

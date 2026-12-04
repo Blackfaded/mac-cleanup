@@ -11,7 +11,7 @@ export function printHeader(freeSpace: number | undefined): void {
 		freeSpace === undefined
 			? "Free space unavailable"
 			: `${formatSize(freeSpace)} free`;
-	console.log(`\n${styleText("bold", "mac-cleanup")} · ${diskStatus}\n`);
+	console.log(`\n${styleText("bold", "mac-dev-cleanup")} · ${diskStatus}\n`);
 }
 
 export async function withScanSpinner<T>(

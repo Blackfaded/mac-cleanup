@@ -1,12 +1,16 @@
 {
-	"name": "mac-cleanup",
+	"name": "mac-dev-cleanup",
 	"version": "1.0.0",
 	"private": false,
 	"license": "MIT",
 	"description": "Conservative interactive cleanup utility for macOS developer tools",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Blackfaded/mac-dev-cleanup.git"
+	},
 	"type": "module",
 	"bin": {
-		"mac-cleanup": "dist/index.js"
+		"mac-dev-cleanup": "dist/index.js"
 	},
 	"files": [
 		"dist"
