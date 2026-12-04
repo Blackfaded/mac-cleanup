@@ -136,8 +136,11 @@ yarn hooks:install
 # Check types
 yarn typecheck
 
-# Test cleanup behavior using temporary homes and a simulated Docker command
+# Run all tests using temporary homes and simulated native commands
 yarn test
+
+# Run the tests for a single cleanup module
+node --import tsx --test tests/modules/docker.test.ts
 
 # Check formatting
 yarn format:check
