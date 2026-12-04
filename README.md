@@ -81,15 +81,31 @@ Without an interactive terminal, the CLI lists candidates without animation or d
 
 Candidates appear only when their required path exists and, where needed, their native command is available.
 
-| Category         | Targets                                                                                                                                                                                                |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| JavaScript       | Individually selectable Node.js projects, each containing all `node_modules`, Nx caches, and Turborepo caches in its tree; npm cache, nvm download cache, Yarn cache, pnpm unreferenced store packages |
-| Build tools      | Gradle caches, Xcode DerivedData                                                                                                                                                                       |
-| Apple simulators | Individually selectable iOS simulators and installed iOS runtimes                                                                                                                                      |
-| Android          | Individually selectable Android virtual devices                                                                                                                                                        |
-| Containers       | Docker build cache, Docker dangling images                                                                                                                                                             |
-| Local AI         | Individually selectable Ollama models                                                                                                                                                                  |
-| Other tools      | Pulumi provider plugins, Puppeteer browser cache, OpenCode cache                                                                                                                                       |
+| Category         | Targets                                                                                                                                                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| JavaScript       | Individually selectable Node.js projects, each containing all `node_modules`, Nx caches, and Turborepo caches in its tree; npm cache, nvm download cache, Yarn cache, pnpm unreferenced store packages, Bun package cache, Deno cache |
+| Build tools      | Gradle caches, Xcode DerivedData                                                                                                                                                                                                      |
+| Apple simulators | Individually selectable iOS simulators and installed iOS runtimes                                                                                                                                                                     |
+| Android          | Individually selectable Android virtual devices                                                                                                                                                                                       |
+| Containers       | Docker build cache, Docker dangling images, optional unused images including tagged images                                                                                                                                            |
+| Local AI         | Individually selectable Ollama models                                                                                                                                                                                                 |
+| Other tools      | Pulumi provider plugins, Puppeteer browser cache, OpenCode cache, Homebrew download cache, Playwright browser downloads, individually selectable VS Code caches                                                                       |
+
+### Additional cache modules
+
+These modules inspect only the following default macOS locations, even if a tool is configured to use a custom cache elsewhere. Each row is a separate choice; each VS Code directory is also selectable separately. Close the affected tools and finish installs or builds before cleaning.
+
+| Module     | Paths below `~`                                                                | Consequence / exclusions                                                                                                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bun        | `.bun/install/cache`                                                           | Packages may need downloading again. Global installations in `.bun/install/global` remain. If the cache contains a `links` global store, the entire target is skipped because projects can depend on it. |
+| Deno       | `Library/Caches/deno`                                                          | Modules and compiled data are recreated. Run `deno install` again where needed; offline execution may fail until dependencies are restored. Installed binaries in `.deno/bin` remain.                    |
+| Homebrew   | `Library/Caches/Homebrew`                                                      | Downloads and metadata are fetched again. Unlike `brew cleanup`, this does not remove old installed formula or cask versions.                                                                            |
+| Playwright | `Library/Caches/ms-playwright`                                                 | Browser binaries must be restored with the project's `playwright install` command before running tests. `ms-playwright-mcp` profiles and their login state are never targeted.                           |
+| VS Code    | `Library/Application Support/Code/Cache`, `CachedData`, `CachedExtensionVSIXs` | Quit VS Code first. Cache data is recreated; settings, workspace state, installed extensions, and other editor editions remain.                                                                          |
+
+Docker's **unused images** choice runs `docker image prune --all --force`. It includes dangling images, so selecting both image choices is redundant. Docker preserves images referenced by existing containers, including stopped containers. Unreferenced tagged or locally built images can still be important: they must be pulled or rebuilt after removal. No container, volume, network, or Docker VM file is deleted by these image actions. Docker targets do not report the entire VM's size as reclaimable space.
+
+The new cache modules do not inspect Paseo data, worktrees, browser profiles, or project source files. Cache removal is not a guarantee of immediately reclaimed physical space (for example, Bun may share hard-linked package files with projects).
 
 ## Safety
 
@@ -99,7 +115,7 @@ Candidates appear only when their required path exists and, where needed, their 
 - Deletion requires an explicit yes at the final prompt. The default is no.
 - Native commands manage npm, Yarn, pnpm, Docker, Xcode simulators, and Ollama data.
 - Direct directory deletion is limited to explicit paths beneath the current user's home directory.
-- Direct deletion rejects symbolic links and non-directory paths.
+- Direct deletion rejects symbolic links, paths redirected through symbolic-link parents, and non-directory paths.
 - Node.js project discovery is limited to directories explicitly provided through `--nodejs-project-dir`, which must be real directories below the current user's home directory.
 - Symbolic links, unreadable directories, `.git`, and `node_modules` are not scanned while discovering project roots.
 - Only matching cleanup artifacts are listed; source files are not cleanup targets.
@@ -119,6 +135,9 @@ yarn hooks:install
 
 # Check types
 yarn typecheck
+
+# Test cleanup behavior using temporary homes and a simulated Docker command
+yarn test
 
 # Check formatting
 yarn format:check

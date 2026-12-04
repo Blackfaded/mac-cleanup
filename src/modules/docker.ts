@@ -39,6 +39,18 @@ export class DockerModule implements CleanupModule {
 					await run("docker", ["image", "prune", "--force"]);
 				},
 			},
+			{
+				id: "docker-unused-images",
+				name: "Docker unused images (including tagged images)",
+				paths: [dockerData],
+				description:
+					"All images not referenced by any container, including dangling images.",
+				consequence:
+					"Locally built images may be lost and must be rebuilt; other images must be pulled again. Containers and volumes remain.",
+				clean: async () => {
+					await run("docker", ["image", "prune", "--all", "--force"]);
+				},
+			},
 		];
 	}
 }

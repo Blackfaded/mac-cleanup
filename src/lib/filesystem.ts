@@ -63,6 +63,13 @@ export async function removeAllowedDirectory(path: string): Promise<void> {
 			`Refusing to remove a non-directory or symbolic link: ${path}`,
 		);
 	}
+	const resolvedRealHome = await realpath(resolvedHome);
+	const expectedPath = resolve(resolvedRealHome, pathFromHome);
+	if ((await realpath(resolvedPath)) !== expectedPath) {
+		throw new Error(
+			`Refusing to remove a path through a symbolic link: ${path}`,
+		);
+	}
 
 	await rm(resolvedPath, { force: false, recursive: true });
 }
