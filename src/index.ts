@@ -6,18 +6,23 @@ import { Command } from "commander";
 import { availableDiskSpace } from "./lib/disk.js";
 import { formatSize } from "./lib/size.js";
 import { AndroidModule } from "./modules/android.js";
+import { BunModule } from "./modules/bun.js";
+import { DenoModule } from "./modules/deno.js";
 import { DockerModule } from "./modules/docker.js";
 import { GradleModule } from "./modules/gradle.js";
+import { HomebrewModule } from "./modules/homebrew.js";
 import { NodeProjectsModule } from "./modules/node-projects.js";
 import { NpmModule } from "./modules/npm.js";
 import { NvmModule } from "./modules/nvm.js";
 import { OllamaModule } from "./modules/ollama.js";
 import { OpenCodeModule } from "./modules/opencode.js";
+import { PlaywrightModule } from "./modules/playwright.js";
 import { PnpmModule } from "./modules/pnpm.js";
 import { PulumiModule } from "./modules/pulumi.js";
 import { PuppeteerModule } from "./modules/puppeteer.js";
 import { IosSimulatorRuntimeModule } from "./modules/simruntime.js";
 import { IosSimulatorModule } from "./modules/simtarget.js";
+import { VsCodeModule } from "./modules/vscode.js";
 import { XcodeModule } from "./modules/xcode.js";
 import { YarnModule } from "./modules/yarn.js";
 import * as terminal from "./terminal.js";
@@ -45,6 +50,8 @@ const moduleGroups: ModuleGroup[] = [
 			new YarnModule(program),
 			new PnpmModule(program),
 			new NvmModule(program),
+			new BunModule(program),
+			new DenoModule(program),
 		],
 	},
 	{
@@ -67,6 +74,9 @@ const moduleGroups: ModuleGroup[] = [
 			new PulumiModule(program),
 			new PuppeteerModule(program),
 			new OpenCodeModule(program),
+			new HomebrewModule(program),
+			new PlaywrightModule(program),
+			new VsCodeModule(program),
 		],
 	},
 ];

@@ -24,6 +24,7 @@
 		"hooks:install": "lefthook install",
 		"prepack": "npm run build",
 		"typecheck": "tsc --noEmit",
+		"test": "tsx --test tests/*.test.ts",
 		"update:deps": "npx npm-check-updates -u -i"
 	},
 	"dependencies": {
