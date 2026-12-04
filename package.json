@@ -27,6 +27,7 @@
 		"commitlint": "commitlint",
 		"hooks:install": "lefthook install",
 		"prepack": "npm run build",
+		"publish:npm": "gh workflow run publish.yml --ref main",
 		"typecheck": "tsc --noEmit",
 		"test": "node --import tsx --test \"tests/**/*.test.ts\"",
 		"update:deps": "npx npm-check-updates -u -i"
