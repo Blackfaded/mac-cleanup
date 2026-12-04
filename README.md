@@ -4,6 +4,10 @@
   <img alt="mac-dev-cleanup — an illustrated terminal showing cleanup targets and estimated sizes" src="https://raw.githubusercontent.com/Blackfaded/mac-dev-cleanup/main/docs/banner.png" width="1200" height="340" />
 </picture>
 
+[![npm version](https://img.shields.io/npm/v/mac-dev-cleanup)](https://www.npmjs.com/package/mac-dev-cleanup)
+[![CI status](https://github.com/Blackfaded/mac-dev-cleanup/actions/workflows/test_lint_format.yml/badge.svg?branch=main)](https://github.com/Blackfaded/mac-dev-cleanup/actions/workflows/test_lint_format.yml?query=branch%3Amain)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/Blackfaded/mac-dev-cleanup/blob/main/LICENSE)
+
 **mac-dev-cleanup** helps you free up disk space on macOS by reviewing and removing developer-tool caches, build artifacts, and more.
 
 ## Quick start
